@@ -125,6 +125,14 @@ async function Billing() {
         </p>
       </section>
 
+      <p className="md-muted mt-6 text-sm">
+        Need your records? You can download or delete your data any time from{" "}
+        <Link href="/account" className="md-link">
+          Account and data
+        </Link>
+        .
+      </p>
+
       {!access.has_access && (
         <form action={signOut} className="mt-6">
           <button className="md-btn md-btn-outlined md-btn-sm">Sign out</button>

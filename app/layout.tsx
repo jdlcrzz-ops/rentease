@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Roboto_Flex } from "next/font/google";
+import { PwaRegister } from "@/components/pwa-register";
 import "./globals.css";
 
 // Roboto Flex is the variable typeface used by Material 3 Expressive.
@@ -13,6 +14,7 @@ const robotoFlex = Roboto_Flex({
 export const metadata: Metadata = {
   title: "RentEase",
   description: "Manage your rooms, tenants and payments in one place.",
+  appleWebApp: { capable: true, title: "RentEase", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
@@ -30,7 +32,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={robotoFlex.variable}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <PwaRegister />
+      </body>
     </html>
   );
 }

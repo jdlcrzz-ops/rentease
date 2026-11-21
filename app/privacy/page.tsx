@@ -107,6 +107,11 @@ export default function PrivacyPage() {
         <li>file a complaint with the National Privacy Commission (privacy.gov.ph).</li>
       </ul>
       <p>
+        Landlords can download their records and permanently delete their account
+        and all of its data themselves, from the Account and data page in the
+        app.
+      </p>
+      <p>
         Tenants: please contact your landlord first, because the landlord decides
         how your information is used. You can also write to us at{" "}
         {LEGAL.contactEmail} and we will help.

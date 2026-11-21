@@ -88,8 +88,9 @@ export default function TermsPage() {
 
       <h2>9. Your data and ending the service</h2>
       <p>
-        Your landlord data stays yours. You can ask us to export or delete it by
-        writing to {LEGAL.contactEmail}. We may suspend accounts that break these
+        Your landlord data stays yours. You can download it, or delete your
+        account and all of its data, yourself from the Account and data page. You
+        can also write to {LEGAL.contactEmail}. We may suspend accounts that break these
         terms. You may stop using the service at any time.
       </p>
 

@@ -34,6 +34,8 @@ export async function updateSession(request: NextRequest) {
   // Login, password reset, email-link handling and the tenant portal are open to visitors.
   const isPublic =
     path === "/" ||
+    path === "/manifest.webmanifest" ||
+    path === "/sw.js" ||
     path.startsWith("/login") ||
     path.startsWith("/t/") ||
     path.startsWith("/auth/") ||

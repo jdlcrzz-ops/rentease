@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { InstallApp } from "@/components/install-app";
 import { getAccess } from "@/lib/subscription";
 import { signOut } from "../login/actions";
 import { createBusiness, createProperty } from "./actions";
@@ -210,6 +211,19 @@ async function Dashboard({ searchParams }: Props) {
           </form>
         </section>
       )}
+
+      <div className="mt-10">
+        <InstallApp />
+      </div>
+      <footer className="md-muted mt-6 text-center text-sm">
+        <Link href="/account" className="md-link">Account and data</Link>
+        {" · "}
+        <Link href="/billing" className="md-link">Billing</Link>
+        {" · "}
+        <Link href="/terms" className="md-link">Terms</Link>
+        {" · "}
+        <Link href="/privacy" className="md-link">Privacy</Link>
+      </footer>
     </main>
   );
 }
