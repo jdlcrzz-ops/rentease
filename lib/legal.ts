@@ -1,14 +1,16 @@
-// Fill these in BEFORE you launch. They appear on the Privacy and Terms pages.
+// Details shown on the Privacy Notice and Terms pages.
 export const LEGAL = {
   productName: "RentEase",
-  // Your own name, or your registered business name
-  companyName: "[YOUR NAME OR BUSINESS NAME]",
+  // Use your registered business name once you have one (DTI/SEC)
+  companyName: "Rentease",
   // Where people can send privacy questions and requests
-  contactEmail: "[YOUR EMAIL]",
-  address: "[YOUR ADDRESS, PHILIPPINES]",
-  effectiveDate: "[DATE]",
+  contactEmail: "jomdlcrzz@gmail.com",
+  address:
+    "Egypt St., Blk 6 Lot 1, Phase 4E, Golden City, Barangay Dila, Santa Rosa, Laguna 4026, Philippines",
+  website: "https://rentease-moyr.vercel.app",
+  effectiveDate: "November 21, 2026",
   // Saved with each new account so you can show which version was accepted
-  version: "2026-11-draft",
+  version: "2026-11-21",
   // Set to false only after a Philippine lawyer has reviewed these pages
   isDraft: true,
 };

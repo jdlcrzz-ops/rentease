@@ -22,6 +22,8 @@ type PortalBill = {
   period_start: string;
   due_date: string;
   total_amount: number;
+  rent_amount: number;
+  utilities_amount: number;
   late_fee_amount: number;
   status: string;
   paid_amount: number;
@@ -127,6 +129,12 @@ async function Portal({ params, searchParams }: Props) {
 
               <div className="md-muted mt-2 text-sm">
                 <div>Due {formatDate(b.due_date)}</div>
+                {Number(b.utilities_amount) > 0 && (
+                  <div>
+                    Rent {formatPeso(b.rent_amount)} + utilities{" "}
+                    {formatPeso(b.utilities_amount)}
+                  </div>
+                )}
                 {Number(b.late_fee_amount) > 0 && (
                   <div>Includes late fee {formatPeso(b.late_fee_amount)}</div>
                 )}

@@ -86,9 +86,17 @@ async function Property({ params, searchParams }: Props) {
 
   return (
     <main className="md-page">
-      <Link href="/dashboard" className="md-btn md-btn-tonal md-btn-sm">
-        &larr; Dashboard
-      </Link>
+      <div className="flex flex-wrap gap-2">
+        <Link href="/dashboard" className="md-btn md-btn-tonal md-btn-sm">
+          &larr; Dashboard
+        </Link>
+        <Link
+          href={`/properties/${property.id}/utilities`}
+          className="md-btn md-btn-tonal md-btn-sm"
+        >
+          Utilities
+        </Link>
+      </div>
 
       <header className="mb-6 mt-5">
         <h1 className="md-display">{property.name}</h1>

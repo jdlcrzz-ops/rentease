@@ -301,6 +301,9 @@ async function Bills({ searchParams }: Props) {
                     Paid {formatPeso(paid)}
                     {balance > 0 && ` · Balance ${formatPeso(balance)}`}
                   </div>
+                  {Number(b.utilities_amount) > 0 && (
+                    <div>Includes utilities {formatPeso(b.utilities_amount)}</div>
+                  )}
                   {Number(b.late_fee_amount) > 0 && (
                     <div>Includes late fee {formatPeso(b.late_fee_amount)}</div>
                   )}
