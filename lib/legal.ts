@@ -4,9 +4,9 @@ export const LEGAL = {
   // Use your registered business name once you have one (DTI/SEC)
   companyName: "Rentease",
   // Where people can send privacy questions and requests
-  contactEmail: "jomdlcrzz@gmail.com",
+  contactEmail: "business.rentease@gmail.com",
   address:
-    "Egypt St., Blk 6 Lot 1, Phase 4E, Golden City, Barangay Dila, Santa Rosa, Laguna 4026, Philippines",
+    "Phase 4E, Golden City, Barangay Dila, Santa Rosa, Laguna 4026, Philippines",
   website: "https://rentease-moyr.vercel.app",
   effectiveDate: "November 21, 2026",
   // Saved with each new account so you can show which version was accepted
