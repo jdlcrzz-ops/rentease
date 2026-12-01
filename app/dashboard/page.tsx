@@ -218,6 +218,8 @@ async function Dashboard({ searchParams }: Props) {
       <footer className="md-muted mt-6 text-center text-sm">
         <Link href="/account" className="md-link">Account and data</Link>
         {" · "}
+        <Link href="/settings" className="md-link">Settings</Link>
+        {" · "}
         <Link href="/billing" className="md-link">Billing</Link>
         {" · "}
         <Link href="/terms" className="md-link">Terms</Link>

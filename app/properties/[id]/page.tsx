@@ -3,11 +3,11 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { formatDate, formatPeso, requireOrg, todayInManila } from "@/lib/org";
-import { addRoom, deleteRoom, moveIn, moveOut } from "./actions";
+import { addRoom, deleteRoom, moveIn, moveOut, updateTerms } from "./actions";
 
 type Props = {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; message?: string }>;
 };
 
 export default function PropertyPage(props: Props) {
@@ -27,7 +27,7 @@ const chipClass: Record<string, string> = {
 async function Property({ params, searchParams }: Props) {
   await connection();
   const { id } = await params;
-  const { error } = await searchParams;
+  const { error, message } = await searchParams;
   const { supabase } = await requireOrg();
   const today = todayInManila();
 
@@ -59,7 +59,7 @@ async function Property({ params, searchParams }: Props) {
     ? await supabase
         .from("occupancies")
         .select(
-          "id, bed_id, tenant_id, move_in_date, monthly_rate, deposit_amount, due_day"
+          "id, bed_id, tenant_id, move_in_date, monthly_rate, deposit_amount, due_day, grace_days, late_fee"
         )
         .is("move_out_date", null)
         .in("bed_id", bedIds)
@@ -106,6 +106,7 @@ async function Property({ params, searchParams }: Props) {
       </header>
 
       {error && <p className="md-banner-error mb-4">{error}</p>}
+      {message && <p className="md-banner-ok mb-4">{message}</p>}
 
       <section className="md-stack" style={{ gap: 16 }}>
         <h2 className="md-headline">Rooms and beds</h2>
@@ -155,6 +156,95 @@ async function Property({ params, searchParams }: Props) {
                               {occ.due_day}
                               {ordinal(occ.due_day)}
                             </p>
+                            <details>
+                              <summary className="md-btn md-btn-tonal md-btn-sm">
+                                Edit rent and terms
+                              </summary>
+                              <form action={updateTerms} className="md-stack mt-3">
+                                <input type="hidden" name="property_id" value={property.id} />
+                                <input type="hidden" name="occupancy_id" value={occ.id} />
+                                <div className="grid grid-cols-2 gap-3">
+                                  <label className="md-field">
+                                    <input
+                                      name="monthly_rate"
+                                      type="number"
+                                      min={0}
+                                      max={1000000}
+                                      step="0.01"
+                                      defaultValue={Number(occ.monthly_rate)}
+                                      placeholder=" "
+                                      required
+                                    />
+                                    <span>Monthly rent</span>
+                                  </label>
+                                  <label className="md-field">
+                                    <input
+                                      name="deposit_amount"
+                                      type="number"
+                                      min={0}
+                                      max={1000000}
+                                      step="0.01"
+                                      defaultValue={Number(occ.deposit_amount)}
+                                      placeholder=" "
+                                      required
+                                    />
+                                    <span>Deposit</span>
+                                  </label>
+                                  <label className="md-field">
+                                    <input
+                                      name="due_day"
+                                      type="number"
+                                      min={1}
+                                      max={31}
+                                      defaultValue={Number(occ.due_day)}
+                                      placeholder=" "
+                                      required
+                                    />
+                                    <span>Due day (1-31)</span>
+                                  </label>
+                                  <label className="md-field">
+                                    <input
+                                      name="grace_days"
+                                      type="number"
+                                      min={0}
+                                      max={30}
+                                      defaultValue={Number(occ.grace_days)}
+                                      placeholder=" "
+                                      required
+                                    />
+                                    <span>Grace days</span>
+                                  </label>
+                                </div>
+                                <label className="md-field">
+                                  <input
+                                    name="late_fee"
+                                    type="number"
+                                    min={0}
+                                    max={100000}
+                                    step="0.01"
+                                    defaultValue={Number(occ.late_fee)}
+                                    placeholder=" "
+                                    required
+                                  />
+                                  <span>Late fee (flat PHP amount)</span>
+                                </label>
+                                <label className="md-check">
+                                  <input type="checkbox" name="apply_open" />
+                                  <span>
+                                    Also update bills that are still completely unpaid
+                                    (no payment and no late fee yet)
+                                  </span>
+                                </label>
+                                <p className="md-muted text-sm">
+                                  Without the tick, the change only applies to bills
+                                  created from now on. Remember to tell your tenant
+                                  about the new terms.
+                                </p>
+                                <button className="md-btn md-btn-filled md-btn-sm">
+                                  Save terms
+                                </button>
+                              </form>
+                            </details>
                             <form action={moveOut} className="flex flex-col gap-3">
                               <input
                                 type="hidden"

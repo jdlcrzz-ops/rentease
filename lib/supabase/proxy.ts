@@ -41,6 +41,7 @@ export async function updateSession(request: NextRequest) {
     path.startsWith("/auth/") ||
     path.startsWith("/forgot-password") ||
     path.startsWith("/signup") ||
+    path.startsWith("/api/paymongo/") ||
     path.startsWith("/privacy") ||
     path.startsWith("/terms");
 

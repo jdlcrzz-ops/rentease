@@ -5,11 +5,14 @@ import { LEGAL } from "@/lib/legal";
 import { formatPeso, requireOrg } from "@/lib/org";
 import { PRICING } from "@/lib/pricing";
 import { signOut } from "../login/actions";
+import { startCheckout } from "./actions";
 
-export default function BillingPage() {
+type Props = { searchParams: Promise<{ error?: string; paid?: string }> };
+
+export default function BillingPage({ searchParams }: Props) {
   return (
     <Suspense fallback={<p className="md-page md-muted">Loading...</p>}>
-      <Billing />
+      <Billing searchParams={searchParams} />
     </Suspense>
   );
 }
@@ -25,10 +28,18 @@ function day(ts: string | null) {
   });
 }
 
-async function Billing() {
+async function Billing({ searchParams }: Props) {
   await connection();
+  const sp = await searchParams;
   // The owner must be able to open this page even when their access is locked
-  const { access, orgName } = await requireOrg({ allowLocked: true });
+  const { access, orgName, supabase } = await requireOrg({ allowLocked: true });
+  const onlinePayments = !!process.env.PAYMONGO_SECRET_KEY;
+
+  const { data: history } = await supabase
+    .from("subscription_payments")
+    .select("id, amount, days_added, note, created_at")
+    .order("created_at", { ascending: false })
+    .limit(10);
 
   if (!access) {
     return (
@@ -82,6 +93,14 @@ async function Billing() {
         <h1 className="md-display">Billing</h1>
       </header>
 
+      {sp.paid && (
+        <p className="md-banner-ok mb-4">
+          Thank you! We are confirming your payment. This usually takes less than a
+          minute. Refresh this page to see your new dates.
+        </p>
+      )}
+      {sp.error && <p className="md-banner-error mb-4">{sp.error}</p>}
+
       <section className="md-hero" style={{ borderRadius: "40px 40px 40px 12px" }}>
         <span className={`md-chip ${chip}`}>{title}</span>
         <p className="mt-3 text-lg">{detail}</p>
@@ -105,8 +124,23 @@ async function Billing() {
         )}
       </section>
 
+      {onlinePayments && (
+        <section className="md-card md-stack mt-6">
+          <h2 className="md-title">Pay online</h2>
+          <p className="md-muted text-sm">
+            Pay {formatPeso(access.amount_due)} with GCash, QR Ph (bank and wallet
+            apps) or card. Your next 30 days turn on automatically.
+          </p>
+          <form action={startCheckout}>
+            <button className="md-btn md-btn-filled md-btn-block">
+              Pay {formatPeso(access.amount_due)} now
+            </button>
+          </form>
+        </section>
+      )}
+
       <section className="md-card md-stack mt-6">
-        <h2 className="md-title">How to pay</h2>
+        <h2 className="md-title">{onlinePayments ? "Or pay manually" : "How to pay"}</h2>
         <ol className="md-muted list-decimal pl-5 text-sm">
           <li className="mb-1">
             Send {formatPeso(access.amount_due)} to: {PRICING.payTo}
@@ -120,10 +154,33 @@ async function Billing() {
             business day.
           </li>
         </ol>
-        <p className="md-muted text-sm">
-          Online payment by GCash and card is coming soon.
-        </p>
+        {!onlinePayments && (
+          <p className="md-muted text-sm">
+            Online payment by GCash and card is coming soon.
+          </p>
+        )}
       </section>
+
+      {(history ?? []).length > 0 && (
+        <section className="md-card mt-6">
+          <h2 className="md-title">Payment history</h2>
+          <div className="md-rows mt-2">
+            {(history ?? []).map((p) => (
+              <div key={p.id} className="md-row">
+                <div className="md-row-main">
+                  <div>
+                    <div className="font-medium">{formatPeso(p.amount)}</div>
+                    <div className="md-muted text-sm">
+                      {day(p.created_at)} ·{" "}
+                      {p.days_added > 0 ? `${p.days_added} days added` : p.note ?? "Recorded"}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <p className="md-muted mt-6 text-sm">
         Need your records? You can download or delete your data any time from{" "}

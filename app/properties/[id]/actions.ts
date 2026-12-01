@@ -179,3 +179,54 @@ export async function moveOut(formData: FormData) {
   revalidatePath(back);
   redirect(back);
 }
+
+// Change a tenant's rent, deposit, due day, grace days or late fee after move-in.
+export async function updateTerms(formData: FormData) {
+  const propertyId = String(formData.get("property_id") ?? "");
+  const occupancyId = String(formData.get("occupancy_id") ?? "");
+  const back = `/properties/${propertyId}`;
+  function fail(msg: string): never {
+    redirect(`${back}?error=${encodeURIComponent(msg)}`);
+  }
+  if (!propertyId || !occupancyId) redirect("/dashboard");
+
+  const rent = Number(formData.get("monthly_rate"));
+  const deposit = Number(formData.get("deposit_amount"));
+  const dueDay = Number(formData.get("due_day"));
+  const graceDays = Number(formData.get("grace_days"));
+  const lateFee = Number(formData.get("late_fee"));
+  const applyOpen = formData.get("apply_open") === "on";
+
+  if (!Number.isFinite(rent) || rent < 0 || rent > 1000000)
+    fail("Monthly rent must be between 0 and 1,000,000");
+  if (!Number.isFinite(deposit) || deposit < 0 || deposit > 1000000)
+    fail("Deposit must be between 0 and 1,000,000");
+  if (!Number.isInteger(dueDay) || dueDay < 1 || dueDay > 31)
+    fail("Due day must be a whole number from 1 to 31");
+  if (!Number.isInteger(graceDays) || graceDays < 0 || graceDays > 30)
+    fail("Grace days must be a whole number from 0 to 30");
+  if (!Number.isFinite(lateFee) || lateFee < 0 || lateFee > 100000)
+    fail("Late fee must be between 0 and 100,000");
+
+  const { supabase } = await requireOrg();
+  const { data, error } = await supabase.rpc("update_occupancy_terms", {
+    p_occ: occupancyId,
+    p_rent: rent,
+    p_deposit: deposit,
+    p_due_day: dueDay,
+    p_grace: graceDays,
+    p_late_fee: lateFee,
+    p_apply_open: applyOpen,
+  });
+  if (error) fail(error.message);
+
+  const n = data?.bills_updated ?? 0;
+  revalidatePath(back);
+  redirect(
+    `${back}?message=${encodeURIComponent(
+      applyOpen
+        ? `Terms saved. ${n} unpaid bill${n === 1 ? "" : "s"} updated.`
+        : "Terms saved. They apply to bills created from now on."
+    )}`
+  );
+}
